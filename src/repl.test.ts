@@ -15,6 +15,10 @@ describe.each([
         expected: ["hello", "world"],
     },
     {
+        input: "\n\nhello\tworld\t\n",
+        expected: ["hello", "world"],
+    },
+    {
         input: "\n\n    \t    ",
         expected: [],
     },
