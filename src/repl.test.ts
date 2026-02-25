@@ -7,6 +7,10 @@ describe.each([
         expected: ["hello", "world"],
     },
     {
+        input: "   HELLO  World   ",
+        expected: ["hello", "world"],
+    },
+    {
         input: "   hello \t world   ",
         expected: ["hello", "world"],
     },
