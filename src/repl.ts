@@ -10,32 +10,25 @@ export function cleanInput(input: string): Array<string> {
 }
 
 
-import readline from "node:readline"
-import { getCommands } from "./commands.js"
-export function startREPL() {
-    let io = readline.createInterface({
-        input: process.stdin,
-        output: process.stdout,
-        prompt: "> "
-    });
+import { type State } from "./state.js";
 
-    io.prompt();
+export function startREPL(state: State) {
 
-    let commands = getCommands();
+    state.io.prompt();
 
     function handleInput(input:string) {
         let words = cleanInput(input);
         if (words.length > 0) {
-            let command = commands[words[0]];
+            let command = state.commands[words[0]];
             if (command != undefined) {
-                command.callback(commands);
+                command.callback(state);
             }
             else {
                 console.log("Unknown command");
             }
         }
-        io.prompt();
+        state.io.prompt();
     }
 
-    io.on("line", handleInput)
+    state.io.on("line", handleInput)
 }
