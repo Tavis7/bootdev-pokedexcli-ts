@@ -16,12 +16,12 @@ export function startREPL(state: State) {
 
     state.io.prompt();
 
-    function handleInput(input:string) {
+    async function handleInput(input:string) {
         let words = cleanInput(input);
         if (words.length > 0) {
             let command = state.commands[words[0]];
             if (command != undefined) {
-                command.callback(state);
+                await command.callback(state);
             }
             else {
                 console.log("Unknown command");
@@ -31,4 +31,5 @@ export function startREPL(state: State) {
     }
 
     state.io.on("line", handleInput)
+    state.io.on("close", () => {console.log(); process.exit();});
 }
