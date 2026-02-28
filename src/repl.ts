@@ -21,7 +21,7 @@ export function startREPL(state: State) {
         if (words.length > 0) {
             let command = state.commands[words[0]];
             if (command != undefined) {
-                await command.callback(state);
+                await command.callback(state, ...words.slice(1));
             }
             else {
                 console.log("Unknown command");
