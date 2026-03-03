@@ -96,10 +96,83 @@ export class PokeAPI {
 
         return pokeLocation;
     }
+
+    async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+        let pokemon: Pokemon = {
+            id: 0,
+            name: "",
+            base_experience: 0,
+            height: 0,
+            is_default: false,
+            order: 0,
+            weight: 0,
+            abilities: [],
+            forms: {
+                name: "",
+                url: undefined,
+            },
+            game_indices: [],
+            held_items: [],
+            location_area_encounters: "",
+            moves: [],
+            past_types: [],
+            past_abilitys: [],
+            past_stats: [],
+            sprites: {
+                front_default: "",
+                front_shiny: "",
+                front_female: "",
+                front_shiny_female: "",
+                back_default: "",
+                back_shiny: "",
+                back_female: "",
+                back_shiny_female: "",
+            },
+            cries: {
+                latest: "",
+                legacy: "",
+            },
+            species: {
+                name: "",
+                url: undefined,
+            },
+            stats: [],
+            types: [],
+        };
+
+        let pageURL = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
+
+        let cached = this.cache.get<Pokemon>(pageURL);
+        if (cached !== undefined) {
+            if (this.state.debug) {
+                console.log(`Got ${pageURL} from cache`);
+            }
+            pokemon = cached;
+        } else {
+            if (this.state.debug) {
+                console.log(`Fetching ${pageURL}`);
+            }
+            try {
+                const response = await fetch(pageURL);
+                if (response.ok) {
+                    pokemon = await response.json();
+                    // @todo Validate pokeLocations
+                }
+                this.cache.add(pageURL, pokemon);
+            } catch (error) {
+                if (error instanceof Error) {
+                    console.log(error.message)
+                } else {
+                    console.log(error);
+                }
+            }
+        }
+
+        return pokemon;
+    }
 }
 
 export type PokedexLocationList = NamedAPIResourceList<Location>;
-
 export type PokedexLocation = LocationArea;
 
 type NamedAPIResourceList<T extends NamedAPIResource<ResourceEndpoints>> = {
@@ -250,7 +323,7 @@ type PokemonCries = {
     legacy: string;
 }
 
-type Pokemon = {
+export type Pokemon = {
     id: number;
     name: string;
     base_experience: number;

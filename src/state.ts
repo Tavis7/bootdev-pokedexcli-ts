@@ -1,6 +1,6 @@
 import { createInterface, type Interface } from "readline";
 import { getCommands } from "./commands.js";
-import { PokeAPI } from "./pokeapi.js";
+import { PokeAPI, Pokemon } from "./pokeapi.js";
 
 export type State = {
     io: Interface;
@@ -8,6 +8,7 @@ export type State = {
     pokeapi: PokeAPI;
     nextLocationsURL: string | undefined;
     previousLocationsURL: string | undefined;
+    pokedex: Record<string, Pokemon>;
     debug: boolean;
 };
 
@@ -29,6 +30,7 @@ export function initState(cacheTimeout: number): State {
         pokeapi: undefined as unknown as PokeAPI,
         nextLocationsURL: undefined,
         previousLocationsURL: undefined,
+        pokedex: {},
         debug: false,
     };
 
