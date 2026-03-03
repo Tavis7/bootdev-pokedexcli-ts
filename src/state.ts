@@ -10,6 +10,7 @@ export type State = {
     previousLocationsURL: string | undefined;
     pokedex: Record<string, Pokemon>;
     debug: boolean;
+    quitting: boolean;
 };
 
 export type CLICommand = {
@@ -32,6 +33,7 @@ export function initState(cacheTimeout: number): State {
         previousLocationsURL: undefined,
         pokedex: {},
         debug: false,
+        quitting: false,
     };
 
     state.pokeapi = new PokeAPI(cacheTimeout, state);

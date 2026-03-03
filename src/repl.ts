@@ -31,5 +31,5 @@ export function startREPL(state: State) {
     }
 
     state.io.on("line", handleInput)
-    state.io.on("close", () => {console.log(); process.exit();});
+    state.io.on("close", () => {if (!state.quitting) {console.log()}; process.exit();});
 }
