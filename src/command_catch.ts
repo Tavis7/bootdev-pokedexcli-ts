@@ -8,16 +8,20 @@ export async function commandCatch(state: State, ...args: Array<string>) {
         let pokemonName = args[0];
         console.log(`Throwing a Pokeball at ${pokemonName}...`);
         let pokemon = await state.pokeapi.fetchPokemon(pokemonName);
-        let randomNumber = Math.random();
-        if (state.debug) {
-            console.log(`Experience: ${pokemon.base_experience}`);
-            console.log(`Random: ${randomNumber}`);
-        }
-        if (randomNumber * randomNumber * pokemon.base_experience < 5) {
-            console.log(`Caught ${pokemon.name}`);
-            state.pokedex[pokemon.name] = pokemon;
+        if (pokemon === undefined) {
+            console.log(`Are you sure ${pokemonName} is a pokemon?`)
         } else {
-            console.log(`${pokemon.name} got away`);
+            let randomNumber = Math.random();
+            if (state.debug) {
+                console.log(`Experience: ${pokemon.base_experience}`);
+                console.log(`Random: ${randomNumber}`);
+            }
+            if (randomNumber * randomNumber * pokemon.base_experience < 5) {
+                console.log(`Caught ${pokemon.name}`);
+                state.pokedex[pokemon.name] = pokemon;
+            } else {
+                console.log(`${pokemon.name} got away`);
+            }
         }
     }
 }

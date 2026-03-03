@@ -12,142 +12,38 @@ export class PokeAPI {
     }
 
     async fetchLocations(pageURL?: string): Promise<PokedexLocationList> {
-        let pokeLocations: PokedexLocationList = {
-            count: 0,
-            next: "",
-            previous: "",
-            results: [],
-        };
-
         if (typeof(pageURL) !== "string") {
             pageURL = `${PokeAPI.baseURL}/location-area/`;
         }
+        let pokeLocations = await this.fetchPage<PokedexLocationList>(pageURL);
 
-        let cached = this.cache.get<PokedexLocationList>(pageURL);
-        if (cached !== undefined) {
-            if (this.state.debug) {
-                console.log(`Got ${pageURL} from cache`);
-            }
-            pokeLocations = cached;
-        } else {
-            if (this.state.debug) {
-                console.log(`Fetching ${pageURL}`);
-            }
-            try {
-                const response = await fetch(pageURL);
-                if (response.ok) {
-                    pokeLocations = await response.json();
-                    // @todo Validate pokeLocations
-                }
-                this.cache.add(pageURL, pokeLocations);
-            } catch (error) {
-                if (error instanceof Error) {
-                    console.log(error.message)
-                } else {
-                    console.log(error);
-                }
-            }
+        if (pokeLocations === undefined) {
+            pokeLocations = {
+                count: 0,
+                next: null,
+                previous: null,
+                results: [],
+            };
         }
 
         return pokeLocations;
     }
 
-    async fetchLocation(locationName: string): Promise<PokedexLocation> {
-        let pokeLocation: PokedexLocation = {
-            id: -1,
-            name: "",
-            game_index: -1,
-            encounter_method_rates: [],
-            location: {
-                name: "",
-                url: undefined,
-            },
-            names: [],
-            pokemon_encounters: [],
-        };
-
+    async fetchLocation(locationName: string): Promise<PokedexLocation | undefined> {
         let pageURL = `${PokeAPI.baseURL}/location-area/${locationName}`;
-
-        let cached = this.cache.get<PokedexLocation>(pageURL);
-        if (cached !== undefined) {
-            if (this.state.debug) {
-                console.log(`Got ${pageURL} from cache`);
-            }
-            pokeLocation = cached;
-        } else {
-            if (this.state.debug) {
-                console.log(`Fetching ${pageURL}`);
-            }
-            try {
-                const response = await fetch(pageURL);
-                if (response.ok) {
-                    pokeLocation = await response.json();
-                    // @todo Validate pokeLocations
-                }
-                this.cache.add(pageURL, pokeLocation);
-            } catch (error) {
-                if (error instanceof Error) {
-                    console.log(error.message)
-                } else {
-                    console.log(error);
-                }
-            }
-        }
+        let pokeLocation = this.fetchPage<LocationArea>(pageURL);
 
         return pokeLocation;
     }
 
-    async fetchPokemon(pokemonName: string): Promise<Pokemon> {
-        let pokemon: Pokemon = {
-            id: 0,
-            name: "",
-            base_experience: 0,
-            height: 0,
-            is_default: false,
-            order: 0,
-            weight: 0,
-            abilities: [],
-            forms: {
-                name: "",
-                url: undefined,
-            },
-            game_indices: [],
-            held_items: [],
-            location_area_encounters: "",
-            moves: [],
-            past_types: [],
-            past_abilitys: [],
-            past_stats: [],
-            sprites: {
-                front_default: "",
-                front_shiny: "",
-                front_female: "",
-                front_shiny_female: "",
-                back_default: "",
-                back_shiny: "",
-                back_female: "",
-                back_shiny_female: "",
-            },
-            cries: {
-                latest: "",
-                legacy: "",
-            },
-            species: {
-                name: "",
-                url: undefined,
-            },
-            stats: [],
-            types: [],
-        };
-
-        let pageURL = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
-
-        let cached = this.cache.get<Pokemon>(pageURL);
+    async fetchPage<T>(pageURL: string): Promise<T | undefined> {
+        let cached = this.cache.get<T>(pageURL);
+        let result: T | undefined;
         if (cached !== undefined) {
             if (this.state.debug) {
                 console.log(`Got ${pageURL} from cache`);
             }
-            pokemon = cached;
+            result = cached;
         } else {
             if (this.state.debug) {
                 console.log(`Fetching ${pageURL}`);
@@ -155,10 +51,10 @@ export class PokeAPI {
             try {
                 const response = await fetch(pageURL);
                 if (response.ok) {
-                    pokemon = await response.json();
+                    result = await response.json();
                     // @todo Validate pokeLocations
                 }
-                this.cache.add(pageURL, pokemon);
+                this.cache.add(pageURL, result);
             } catch (error) {
                 if (error instanceof Error) {
                     console.log(error.message)
@@ -167,6 +63,12 @@ export class PokeAPI {
                 }
             }
         }
+        return result;
+    }
+
+    async fetchPokemon(pokemonName: string): Promise<Pokemon | undefined> {
+        let pageURL = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
+        let pokemon = this.fetchPage<Pokemon>(pageURL);
 
         return pokemon;
     }
