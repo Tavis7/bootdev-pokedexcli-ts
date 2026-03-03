@@ -3,6 +3,7 @@ import { commandHelp } from "./command_help.js";
 import { commandMap } from "./command_map.js";
 import { commandMapb } from "./command_map.js";
 import { commandExplore } from "./command_explore.js";
+import { commandDebug } from "./command_debug.js";
 import { CLICommand } from "./state.js";
 
 export function getCommands(): Record<string, CLICommand> {
@@ -25,7 +26,12 @@ export function getCommands(): Record<string, CLICommand> {
         explore: {
             name: "explore",
             description: "Lists the pokemon found in an area",
-            callback: commandMapb,
+            callback: commandExplore,
+        },
+        debug: {
+            name: "debug",
+            description: "Enables and disables debug information",
+            callback: commandDebug,
         },
         help: {
             name: "help",

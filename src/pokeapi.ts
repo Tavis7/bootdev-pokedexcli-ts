@@ -1,10 +1,14 @@
 import { Cache } from "./pokecache.js";
+import { State } from "./state.js";
+
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2";
     cache: Cache;
+    state: State;
 
-    constructor(cacheTimeout: number) {
+    constructor(cacheTimeout: number, state: State) {
         this.cache = new Cache(cacheTimeout);
+        this.state = state;
     }
 
     async fetchLocations(pageURL?: string): Promise<PokedexLocationList> {
@@ -21,8 +25,14 @@ export class PokeAPI {
 
         let cached = this.cache.get<PokedexLocationList>(pageURL);
         if (cached !== undefined) {
+            if (this.state.debug) {
+                console.log(`Got ${pageURL} from cache`);
+            }
             pokeLocations = cached;
         } else {
+            if (this.state.debug) {
+                console.log(`Fetching ${pageURL}`);
+            }
             try {
                 const response = await fetch(pageURL);
                 if (response.ok) {
@@ -43,17 +53,54 @@ export class PokeAPI {
     }
 
     async fetchLocation(locationName: string): Promise<PokedexLocation> {
-        return {
+        let pokeLocation: PokedexLocation = {
+            id: -1,
             name: "",
-            url: undefined,
+            game_index: -1,
+            encounter_method_rates: [],
+            location: {
+                name: "",
+                url: undefined,
+            },
+            names: [],
+            pokemon_encounters: [],
         };
 
+        let pageURL = `${PokeAPI.baseURL}/location-area/${locationName}`;
+
+        let cached = this.cache.get<PokedexLocation>(pageURL);
+        if (cached !== undefined) {
+            if (this.state.debug) {
+                console.log(`Got ${pageURL} from cache`);
+            }
+            pokeLocation = cached;
+        } else {
+            if (this.state.debug) {
+                console.log(`Fetching ${pageURL}`);
+            }
+            try {
+                const response = await fetch(pageURL);
+                if (response.ok) {
+                    pokeLocation = await response.json();
+                    // @todo Validate pokeLocations
+                }
+                this.cache.add(pageURL, pokeLocation);
+            } catch (error) {
+                if (error instanceof Error) {
+                    console.log(error.message)
+                } else {
+                    console.log(error);
+                }
+            }
+        }
+
+        return pokeLocation;
     }
 }
 
-export type PokedexLocationList = NamedAPIResourceList<PokedexLocation>;
+export type PokedexLocationList = NamedAPIResourceList<Location>;
 
-export type PokedexLocation = Location;
+export type PokedexLocation = LocationArea;
 
 type NamedAPIResourceList<T extends NamedAPIResource<ResourceEndpoints>> = {
     count: number;
@@ -249,9 +296,7 @@ type ResourceFromName<T extends ResourceNames> = NamedAPIResource<ResourceNamesE
 
 function resourceIsOfType<T extends ResourceNames>(
     resource: NamedAPIResource<ResourceEndpoints>,
-    type: T):
-resource is ResourceFromName<T> {
+    type: T): resource is ResourceFromName<T> {
     let endpoint = ResourceNamesEndpointsMapObject[type];
     return resource.url?.startsWith(`https://pokeapi.co/api/v2/${endpoint}/`) || false;
-
 }

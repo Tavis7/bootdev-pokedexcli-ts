@@ -8,6 +8,7 @@ export type State = {
     pokeapi: PokeAPI;
     nextLocationsURL: string | undefined;
     previousLocationsURL: string | undefined;
+    debug: boolean;
 };
 
 export type CLICommand = {
@@ -18,15 +19,20 @@ export type CLICommand = {
 
 export function initState(cacheTimeout: number): State {
 
-    return {
+    let state: State = {
         io: createInterface({
             input: process.stdin,
             output: process.stdout,
             prompt: "Pokedex > "
         }),
         commands: getCommands(),
-        pokeapi: new PokeAPI(cacheTimeout),
+        pokeapi: undefined as unknown as PokeAPI,
         nextLocationsURL: undefined,
         previousLocationsURL: undefined,
-    }
+        debug: false,
+    };
+
+    state.pokeapi = new PokeAPI(cacheTimeout, state);
+
+    return state;
 }
