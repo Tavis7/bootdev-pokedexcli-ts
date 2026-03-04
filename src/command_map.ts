@@ -1,5 +1,5 @@
 import { type State } from "./state.js";
-import { PokedexLocationList } from "./pokeapi.js";
+import { type PokedexLocationList } from "./pokeapi.js";
 
 function printAndUpdateLocations(state: State, pokeLocations: PokedexLocationList) {
     for (let pokeLocation of pokeLocations.results) {
