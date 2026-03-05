@@ -265,13 +265,3 @@ type PokemonEncounter = {
 // @magic types
 
 type ResourceEndpoints = ResourceNamesEndpointsMap[keyof ResourceNamesEndpointsMap];
-type ResourceNames = keyof ResourceNamesEndpointsMap
-
-type ResourceFromName<T extends ResourceNames> = NamedAPIResource<ResourceNamesEndpointsMap[keyof ResourceNamesEndpointsMap]>
-
-function resourceIsOfType<T extends ResourceNames>(
-    resource: NamedAPIResource<ResourceEndpoints>,
-    type: T): resource is ResourceFromName<T> {
-    let endpoint = ResourceNamesEndpointsMapObject[type];
-    return resource.url?.startsWith(`https://pokeapi.co/api/v2/${endpoint}/`) || false;
-}
